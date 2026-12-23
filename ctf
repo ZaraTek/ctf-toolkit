@@ -11,7 +11,7 @@
   ctf ask QUESTION      ask Claude about this challenge, save the answer
   ctf writeup           draft writeup.md from the note
 """
-import argparse, json, os, re, shutil, subprocess, sys, time
+import argparse, itertools, json, os, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 
 HOME = Path.home()
@@ -75,6 +75,19 @@ def fence(text, lang="text"):
 
 def stamp():
     return time.strftime("%H:%M")
+
+
+def spin(label, stop):
+    """Animate 'label...' on stderr until stop is set (only on a terminal)."""
+    if not sys.stderr.isatty():
+        return
+    for n in itertools.cycle(range(4)):
+        sys.stderr.write("\r%s%-3s" % (label, "." * n))
+        sys.stderr.flush()
+        if stop.wait(0.4):
+            break
+    sys.stderr.write("\r%s\r" % (" " * (len(label) + 3)))
+    sys.stderr.flush()
 
 
 def render(md):
@@ -211,10 +224,18 @@ def claude(d, note, prompt):
         die("AI is off for this challenge (ai: %s in the note)" % (mode or "missing"))
     cmd = ["claude", "-p", "--restricted", "--strict-mcp-config", "--no-session-persistence",
            "--tools", "Read,Grep,Glob,WebSearch,WebFetch",
+           "--allowedTools", "Read,Grep,Glob,WebSearch,WebFetch",
            "--append-system-prompt", RULES + "\n" + MODES[mode]]
     if CONFIG["model"]:
         cmd += ["--model", CONFIG["model"]]
-    r = subprocess.run(cmd, input=prompt, text=True, capture_output=True, cwd=str(d))
+    stop = threading.Event()
+    t = threading.Thread(target=spin, args=("thinking", stop), daemon=True)
+    t.start()
+    try:
+        r = subprocess.run(cmd, input=prompt, text=True, capture_output=True, cwd=str(d))
+    finally:
+        stop.set()
+        t.join()
     if r.returncode or not r.stdout.strip():
         die("claude failed: " + (r.stderr or r.stdout).strip()[-400:])
     return r.stdout.strip()
