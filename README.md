@@ -196,4 +196,4 @@ Optional, in `~/.ctf/config.json` on the Mac:
 | `zsh: no matches found` | Put quotes around the question |
 
 > [!danger] Treat target output as untrusted
-> Logs and web pages can contain text written to manipulate AI. `ctf ask` can only read files, but check any command it suggests before running it.
+> Logs, web pages and anything `ctf ask` fetches can contain text written to manipulate AI. It can search and fetch the web but can't run commands or edit files. Treat its sources as untrusted, and check any command it suggests before running it.
