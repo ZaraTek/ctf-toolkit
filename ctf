@@ -11,7 +11,7 @@
   ctf ask QUESTION      ask Claude about this challenge, save the answer
   ctf writeup           draft writeup.md from the note
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path.home()
@@ -73,6 +73,16 @@ def fence(text, lang="text"):
 
 def stamp():
     return time.strftime("%H:%M")
+
+
+def render(md):
+    """Pretty-print Markdown with glow if available and output is a terminal."""
+    glow = shutil.which("glow")
+    if glow and sys.stdout.isatty():
+        p = subprocess.run([glow, "-"], input=md, text=True)
+        if p.returncode == 0:
+            return
+    print(md)
 
 
 def activate(d, ip=None):
@@ -215,7 +225,7 @@ def ask(a):
     ans = claude(d, note, "Main note: %s\n\nQuestion: %s" % (note.name, q))
     head = "> [!question]+ %s %s\n" % (stamp(), " ".join(q.split()))
     add(note, head + "\n".join("> " + l for l in ans.splitlines()))
-    print(ans)
+    render(ans)
 
 
 def writeup(a):
