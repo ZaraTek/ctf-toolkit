@@ -188,7 +188,7 @@ def pull(a=None, quiet=False):
         cut = "" if len(body) <= n else "_Last %d of %d lines; full output in the log._\n" % (n, len(body))
         cmd = lines[0].replace("`", "'")[:200]
         add(note, "### `%s`\n`logs/%s`\n%s%s" % (cmd, p.name.replace("`", "'"), cut,
-                                             fence("\n".join(body[-n:]))))
+                                             fence("\n".join(body[-n:]), "bash")))
     if not quiet:
         print("%d new log(s)" % len(fresh))
 
