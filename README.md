@@ -115,6 +115,13 @@ rs nc -lvnp 4444
 - Use `rs` for shells, listeners, `ssh`, `ftp` and `msfconsole`. Type `exit` to end and save.
 - To log a whole pipeline: `r sh -c "cat users.txt | sort -u"`
 
+> [!tip] Logging commands on the target
+> `r` and `rs` only exist in Kali, not on a box you've SSH'd into. To capture a session on the target, launch the shell with `rs` from Kali so the whole thing is recorded:
+> ```bash
+> rs ssh alpine@$IP
+> ```
+> Do your work, type `exit` on the target to end it, then `ctf pull` on the Mac. Recording happens on the Kali side via `script`, so nothing needs installing on the target — it works even on a minimal box. A plain `ssh` (without `rs`) is **not** logged.
+
 ### 3. Capture as you go
 - ⌃⌥⌘S for anything visual
 - ⌃⌥⌘C for useful research
